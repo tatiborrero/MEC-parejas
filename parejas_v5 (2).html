@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>¿Cuánto nos conocemos?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+:root{
+  --bg:#0F0E17;
+  --surface:#1A1927;
+  --surface2:#232235;
+  --ink:#FFFFFE;
+  --ink2:#A7A9BE;
+  --ink3:#6B6D8A;
+  --rose:#FF6B9D;--rose-bg:rgba(255,107,157,.12);
+  --purple:#9B8FFF;--purple-bg:rgba(155,143,255,.12);
+  --green:#2CB67D;--green-bg:rgba(44,182,125,.12);
+  --amber:#FFB347;--amber-bg:rgba(255,179,71,.12);
+  --border:rgba(255,255,255,.08);
+  --border-bright:rgba(255,255,255,.16);
+  --r:14px;
+  --font:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);font-family:var(--sans);color:var(--ink);min-height:100vh;}
+
+.hdr{text-align:center;padding:28px 20px 18px;background:var(--surface);border-bottom:1px solid var(--border);}
+.hdr-eye{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px;}
+.hdr-title{font-family:var(--font);font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--rose),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hdr-sub{font-size:12px;color:var(--ink3);margin-top:5px;min-height:16px;}
+
+.screen{display:none;}.screen.active{display:block;}
+.wrap{max-width:480px;margin:0 auto;padding:18px 15px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:11px;}
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px;font-weight:600;}
+
+input[type=text],select{
+  width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;
+  font-size:15px;font-family:var(--sans);color:var(--ink);
+  background:var(--surface2);outline:none;transition:border-color .2s;
+  -webkit-appearance:none;
+}
+input:focus,select:focus{border-color:var(--purple);}
+select option{background:var(--surface2);}
+
+.btn{display:block;width:100%;padding:14px;border-radius:10px;font-size:15px;font-family:var(--sans);font-weight:600;cursor:pointer;border:none;transition:opacity .15s,transform .12s;margin-top:10px;letter-spacing:.01em;}
+.btn:active{transform:scale(.975);}
+.btn-primary{background:linear-gradient(135deg,var(--rose),var(--purple));color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-rose{background:var(--rose);color:#fff;}.btn-rose:hover{opacity:.88;}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--border);}.btn-ghost:hover{background:var(--surface2);}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 10px;border-radius:20px;}
+.tag-el{background:var(--purple-bg);color:var(--purple);}
+.tag-ella{background:var(--rose-bg);color:var(--rose);}
+
+.role-row{display:flex;gap:8px;margin-top:10px;}
+.role-btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);cursor:pointer;text-align:center;font-size:14px;font-weight:700;background:var(--surface2);color:var(--ink2);transition:all .15s;}
+.role-btn.sel-el{background:var(--purple-bg);border-color:var(--purple);color:var(--purple);}
+.role-btn.sel-ella{background:var(--rose-bg);border-color:var(--rose);color:var(--rose);}
+
+.pill{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;}
+.pill-wait{background:var(--amber-bg);color:var(--amber);}
+.pill-ok{background:var(--green-bg);color:var(--green);}
+
+.prog{display:flex;gap:4px;align-items:center;margin-bottom:14px;}
+.pseg{flex:1;height:3px;border-radius:2px;background:var(--surface2);}
+.pseg.done{background:var(--green);}
+.pseg.cur{background:linear-gradient(90deg,var(--rose),var(--purple));}
+.plbl{font-size:12px;color:var(--ink3);margin-left:8px;white-space:nowrap;}
+
+.qnum{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3);margin-bottom:8px;font-weight:600;}
+.qtext{font-family:var(--font);font-size:22px;line-height:1.4;font-weight:700;color:var(--ink);}
+.qhint{font-size:12px;color:var(--ink3);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-style:italic;}
+
+.about-badge{display:inline-block;font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;margin-bottom:10px;letter-spacing:.04em;}
+.about-ella{background:var(--rose-bg);color:var(--rose);}
+.about-el{background:var(--purple-bg);color:var(--purple);}
+
+.rc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;overflow:hidden;transition:border-color .2s;}
+.rc:hover{border-color:var(--border-bright);}
+.rc-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none;}
+.rc-head:active{background:var(--surface2);}
+.rc-name{font-weight:700;font-size:15px;}
+.rc-chev{font-size:16px;color:var(--ink3);transition:transform .2s;}
+.rc-chev.open{transform:rotate(180deg);}
+.rc-body{display:none;padding:0 16px 15px;}.rc-body.open{display:block;}
+.ans-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ans-row:last-of-type{border-bottom:none;}
+.ans-txt{font-family:var(--font);font-size:19px;line-height:1.35;font-style:italic;}
+.ans-missing{font-size:14px;color:var(--ink3);font-style:italic;}
+.ans-q-label{font-size:10px;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;margin-top:10px;margin-bottom:4px;}
+
+.match-row{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--border);}
+.mbtn{flex:1;padding:10px 6px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:13px;font-weight:700;font-family:var(--sans);color:var(--ink2);transition:all .15s;}
+.mbtn.yes{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+.mbtn.no{background:var(--rose-bg);border-color:var(--rose);color:var(--rose);}
+
+.sc-row{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);}
+.sc-row:last-child{border-bottom:none;}
+.sc-rank{font-family:var(--font);font-size:20px;width:32px;color:var(--ink3);}
+.sc-info{flex:1;}
+.sc-name{font-weight:700;font-size:15px;}
+.sc-bar-bg{height:3px;background:var(--surface2);border-radius:2px;margin-top:6px;}
+.sc-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--rose),var(--purple));transition:width .7s;}
+.sc-num{font-family:var(--font);font-size:26px;margin-left:10px;font-weight:700;}
+
+.mode-card{border:1px solid var(--border);border-radius:var(--r);padding:15px 17px;margin-bottom:9px;cursor:pointer;background:var(--surface2);transition:all .2s;}
+.mode-card:active,.mode-card.sel{background:var(--purple-bg);border-color:var(--purple);}
+.mode-title{font-size:15px;font-weight:700;}
+.mode-desc{font-size:12px;color:var(--ink3);margin-top:3px;}
+
+.room-code{font-family:monospace;font-size:44px;font-weight:bold;letter-spacing:.22em;text-align:center;background:var(--surface2);border-radius:12px;padding:18px;margin:12px 0;border:1px dashed var(--border-bright);background:linear-gradient(135deg,rgba(155,143,255,.08),rgba(255,107,157,.08));color:var(--ink);}
+
+.info-box{background:var(--amber-bg);border-radius:10px;padding:13px 15px;font-size:13px;color:var(--amber);line-height:1.65;margin-top:6px;}
+.hr{height:1px;background:var(--border);margin:14px 0;}
+
+.big-center{text-align:center;padding:40px 20px;}
+.big-icon{font-size:44px;margin-bottom:12px;}
+.big-title{font-family:var(--font);font-size:22px;font-weight:700;margin-bottom:7px;}
+.big-sub{font-size:14px;color:var(--ink3);line-height:1.65;}
+
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.wpill{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:13px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--surface2);border:1px solid var(--border-bright);flex-shrink:0;}
+.dot.on{background:var(--green);border-color:var(--green);}
+
+.couple-row{display:flex;gap:7px;align-items:center;margin-bottom:8px;}
+.couple-row input{flex:1;}
+.del-btn{background:none;border:none;cursor:pointer;font-size:22px;color:var(--ink3);padding:0 4px;line-height:1;flex-shrink:0;transition:color .15s;}
+.del-btn:hover{color:var(--rose);}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--surface2);color:var(--ink);border:1px solid var(--border-bright);padding:11px 22px;border-radius:22px;font-size:13px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999;white-space:nowrap;}
+.toast.show{opacity:1;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media(max-width:380px){.qtext{font-size:19px;}.room-code{font-size:32px;}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eye">Grupo de parejas</div>
+  <div class="hdr-title">¿Cuánto nos conocemos?</div>
+  <div class="hdr-sub" id="hdr-sub">Responde en privado · Revelamos juntos</div>
+</div>
+
+<div id="s-entry" class="screen active">
+  <div class="wrap">
+    <div class="card">
+      <div class="lbl">¿Cómo entras?</div>
+      <div class="mode-card" id="mc-host" onclick="selMode('host')">
+        <div class="mode-title">Soy el host 👑</div>
+        <div class="mode-desc">Creo la sala y proyecto las respuestas al final</div>
+      </div>
+      <div class="mode-card" id="mc-player" onclick="selMode('player')">
+        <div class="mode-title">Soy jugador</div>
+        <div class="mode-desc">Respondo las preguntas en mi celular</div>
+      </div>
+    </div>
+    <div id="host-cfg" style="display:none">
+      <div class="card">
+        <div class="lbl">Parejas de esta noche</div>
+        <div id="couples-list"></div>
+        <button class="btn btn-ghost" onclick="addCouple()" style="margin-top:4px;font-size:13px;">+ Llegó alguien más</button>
+      </div>
+      <div class="card">
+        <div class="lbl">Número de preguntas</div>
+        <select id="num-q">
+          <option value="5">5 preguntas</option>
+          <option value="8" selected>8 preguntas</option>
+          <option value="10">10 preguntas</option>
+          <option value="12">12 preguntas (todas)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btn-create" onclick="hostCreate()">Crear sala</button>
+    </div>
+    <div id="player-cfg" style="display:none">
+      <div class="card">
+        <div class="lbl">Código de sala</div>
+        <input type="text" id="code-inp" placeholder="4 letras — ej: AMOR" maxlength="4"
+          style="text-transform:uppercase;letter-spacing:.18em;font-size:24px;text-align:center;"
+          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'')" />
+      </div>
+      <button class="btn btn-primary" id="btn-join" onclick="playerJoin()">Entrar a la sala</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-host-room" class="screen">
+  <div class="wrap">
+    <div class="card" style="text-align:center;">
+      <div class="lbl">Comparte este código con todos</div>
+      <div class="room-code" id="show-code"></div>
+      <div class="info-box" id="url-box"></div>
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('s-host-lobby');renderLobby();">Ver quién se conectó</button>
+  </div>
+</div>
+
+<div id="s-host-lobby" class="screen">
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="lbl" style="margin:0">Jugadores conectados</div>
+        <span class="pill pill-wait" id="lobby-pill">—</span>
+      </div>
+      <div class="pgrid" id="lobby-grid"></div>
+    </div>
+    <button class="btn btn-primary" onclick="hostStart()">Comenzar 🚀</button>
+  </div>
+</div>
+
+<div id="s-player-join" class="screen">
+  <div class="wrap">
+    <div class="card">
+      <div class="lbl">Tu pareja</div>
+      <select id="p-couple"><option value="">Selecciona...</option></select>
+      <div class="hr"></div>
+      <div class="lbl">Tu rol</div>
+      <div class="role-row">
+        <div class="role-btn" id="r-el" onclick="selRole('el')">Él</div>
+        <div class="role-btn" id="r-ella" onclick="selRole('ella')">Ella</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="playerRegister()">Unirme al juego</button>
+  </div>
+</div>
+
+<div id="s-player-wait" class="screen">
+  <div class="wrap">
+    <div class="card big-center">
+      <div class="big-icon">⏳</div>
+      <div class="big-title">Esperando al host...</div>
+      <div class="big-sub">El juego empieza pronto.<br>No cierres esta página.</div>
+    </div>
+  </div>
+</div>
+
+<div id="s-player-answer" class="screen">
+  <div class="wrap">
+    <div class="prog" id="p-prog"></div>
+    <div class="card">
+      <div class="qnum" id="p-qnum"></div>
+      <!-- Badge indica sobre quién es la pregunta -->
+      <div id="p-about-badge"></div>
+      <div class="qtext" id="p-qtext"></div>
+      <div class="qhint" id="p-qhint"></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Tu respuesta — solo tú la ves ahora</div>
+      <input type="text" id="p-ans" placeholder="Escribe aquí..." autocomplete="off" autocorrect="off" spellcheck="false" />
+    </div>
+    <button class="btn btn-primary" id="btn-next-p" onclick="playerNext()">Siguiente →</button>
+  </div>
+</div>
+
+<div id="s-player-done" class="screen">
+  <div class="wrap">
+    <div class="card big-center">
+      <div class="big-icon">🎉</div>
+      <div class="big-title">¡Listo!</div>
+      <div class="big-sub">Respondiste todo.<br>Espera a que el host revele las respuestas.</div>
+    </div>
+  </div>
+</div>
+
+<div id="s-host-waiting" class="screen">
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="lbl" style="margin:0">Respuestas recibidas</div>
+        <span class="pill pill-wait" id="wait-pill">—</span>
+      </div>
+      <div class="pgrid" id="wait-grid"></div>
+    </div>
+    <div style="font-size:13px;color:var(--ink3);text-align:center;margin-bottom:2px;">Puedes revelar aunque no hayan terminado todos</div>
+    <button class="btn btn-rose" onclick="hostReveal()">Revelar respuestas 🎭</button>
+  </div>
+</div>
+
+<div id="s-host-reveal" class="screen">
+  <div class="wrap">
+    <div class="prog" id="r-prog"></div>
+    <div class="card">
+      <div class="qnum" id="r-qnum"></div>
+      <div id="r-about-badge" style="margin-bottom:8px;"></div>
+      <div class="qtext" id="r-qtext"></div>
+    </div>
+    <div id="reveal-cards"></div>
+    <button class="btn btn-primary" id="btn-rev-next" onclick="revealNext()">Siguiente pregunta →</button>
+  </div>
+</div>
+
+<div id="s-final" class="screen">
+  <div class="wrap">
+    <div class="card">
+      <div style="font-family:var(--font);font-size:22px;text-align:center;margin-bottom:4px;">Resultados finales 🏆</div>
+      <div style="font-size:13px;color:var(--ink3);text-align:center;margin-bottom:16px;">¿Quién se conoce mejor?</div>
+      <div id="final-list"></div>
+    </div>
+    <button class="btn btn-ghost" onclick="location.reload()">Jugar de nuevo</button>
+  </div>
+</div>
+
+<div class="toast" id="toastel"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getDatabase, ref, set, get, update, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+const app = initializeApp({
+  apiKey: "AIzaSyA8KxLymS2pCXGPuQJA6D456MCF1q6HZZo",
+  authDomain: "mec-parejas.firebaseapp.com",
+  databaseURL: "https://mec-parejas-default-rtdb.firebaseio.com",
+  projectId: "mec-parejas",
+  storageBucket: "mec-parejas.firebasestorage.app",
+  messagingSenderId: "425338924096",
+  appId: "1:425338924096:web:ab0c15e00cfa64b37e03a5"
+});
+const db = getDatabase(app);
+
+// ── Preguntas intercaladas: cada una sobre ella o él ──
+// Los DOS responden la misma pregunta → buscamos que coincidan
+// { q, about: 'ella'|'el' }
+const QS_PARES = [
+  { q: "¿Cuál fue el primer regalo que él le dio a ella?", about: "ella" },
+  { q: "¿Qué es lo primero que hace él al despertar?", about: "el" },
+  { q: "¿Qué haría ella con un millón de dólares?", about: "ella" },
+  { q: "¿Cuál es el sueño que él todavía no ha cumplido?", about: "el" },
+  { q: "¿Cuál es el apellido de soltera de la mamá de ella?", about: "ella" },
+  { q: "Si él pudiera comer una sola comida para siempre, ¿cuál sería?", about: "el" },
+  { q: "¿Cuál sería el trabajo soñado de ella si el dinero no importara?", about: "ella" },
+  { q: "¿Qué serie o película podría ver él una y otra vez sin cansarse?", about: "el" },
+  { q: "¿En qué fecha se dieron el primer beso?", about: "ella" },
+  { q: "¿Cuál es el talento escondido de él que poca gente conoce?", about: "el" },
+  { q: "¿Qué haría primero ella en un día libre perfecto?", about: "ella" },
+  { q: "¿Con qué animal se identificaría él y por qué?", about: "el" }
+];
+
+// ── Estado ──
+let MODE, ROOM, MY_COUPLE, MY_ROLE;
+let COUPLES=[], ACTIVE_QS=[], CUR_Q=0;
+let SCORES=[], MATCHES={}, REV_Q=0;
+let selectedRole=null, phaseUnsub=null, pollTimer=null;
+let couplesArr=['Yuli y Tati','Oscar y Yani','Vero y Sebas','Eloise y Jeff','Juanse y Sandris','Juan y Male','Sebas y Aleja'];
+
+// ── Helpers ──
+window.toast = m => {
+  const t=document.getElementById('toastel');
+  t.textContent=m; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+};
+window.showScreen = id => {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+};
+function genCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join('');
+}
+function mkProg(id,cur,total){
+  const el=document.getElementById(id); if(!el)return;
+  el.innerHTML='';
+  for(let i=0;i<total;i++){
+    const s=document.createElement('div');
+    s.className='pseg'+(i<cur?' done':i===cur?' cur':'');
+    el.appendChild(s);
+  }
+  const l=document.createElement('span');
+  l.className='plbl'; l.textContent=`${cur+1}/${total}`; el.appendChild(l);
+}
+function mkGrid(gridId, pillId, couples, stateObj){
+  const grid=document.getElementById(gridId); if(!grid)return;
+  grid.innerHTML='';
+  let count=0, total=couples.length*2;
+  couples.forEach((name,ci)=>{
+    ['el','ella'].forEach(role=>{
+      const on=!!(stateObj&&stateObj[`${ci}_${role}`]); if(on)count++;
+      const p=document.createElement('div'); p.className='wpill';
+      p.innerHTML=`<div class="dot${on?' on':''}"></div>
+        <span><span class="tag tag-${role}" style="margin-right:4px">${role==='el'?'Él':'Ella'}</span>${name}</span>`;
+      grid.appendChild(p);
+    });
+  });
+  if(pillId){
+    const pill=document.getElementById(pillId);
+    pill.textContent=`${count}/${total} listos`;
+    pill.className='pill '+(count===total?'pill-ok':'pill-wait');
+  }
+}
+
+// ── Pregunta igual para ambos ──
+function getQuestion(qPar, role){ return qPar.q; }
+
+// ── About badge ──
+function aboutBadge(qPar){
+  if(!qPar) return '';
+  if(qPar.about==='ella') return '<div class="about-badge about-ella">Sobre ella 💕</div>';
+  return '<div class="about-badge about-el">Sobre él 💙</div>';
+}
+
+// ── Mode select ──
+window.selMode = m => {
+  document.getElementById('mc-host').className='mode-card'+(m==='host'?' sel':'');
+  document.getElementById('mc-player').className='mode-card'+(m==='player'?' sel':'');
+  document.getElementById('host-cfg').style.display=m==='host'?'block':'none';
+  document.getElementById('player-cfg').style.display=m==='player'?'block':'none';
+  if(m==='host') renderCoupleInputs();
+};
+
+window.renderCoupleInputs = function(){
+  document.querySelectorAll('#couples-list input[data-idx]').forEach(inp=>{
+    couplesArr[parseInt(inp.dataset.idx)]=inp.value;
+  });
+  const c=document.getElementById('couples-list'); c.innerHTML='';
+  const FIXED=7; // primeras 7 son fijas, no se pueden borrar
+  couplesArr.forEach((name,i)=>{
+    const row=document.createElement('div'); row.className='couple-row';
+    const inp=document.createElement('input');
+    inp.type='text'; inp.value=name; inp.placeholder=`Pareja ${i+1}`;
+    inp.dataset.idx=i;
+    inp.readOnly=(i<FIXED); // las fijas son solo lectura
+    if(i<FIXED) inp.style.cssText='opacity:.7;cursor:default;';
+    inp.addEventListener('input',e=>{ couplesArr[i]=e.target.value; });
+    row.appendChild(inp);
+    if(i>=FIXED){ // solo las nuevas se pueden borrar
+      const del=document.createElement('button'); del.className='del-btn'; del.textContent='×';
+      del.onclick=()=>{ couplesArr.splice(i,1); renderCoupleInputs(); };
+      row.appendChild(del);
+    }
+    c.appendChild(row);
+  });
+};
+
+window.addCouple = ()=>{
+  if(couplesArr.length>=10){ toast('Máximo 10 parejas'); return; }
+  document.querySelectorAll('#couples-list input[data-idx]').forEach(inp=>{
+    couplesArr[parseInt(inp.dataset.idx)]=inp.value;
+  });
+  couplesArr.push(`Pareja ${couplesArr.length+1}`);
+  renderCoupleInputs();
+  // focus the new input
+  setTimeout(()=>{
+    const inputs=document.querySelectorAll('#couples-list input[data-idx]');
+    const last=inputs[inputs.length-1];
+    if(last){ last.readOnly=false; last.value=''; last.focus(); }
+  },50);
+};
+
+// ── HOST CREATE ──
+window.hostCreate = async ()=>{
+  document.querySelectorAll('#couples-list input[data-idx]').forEach(inp=>{
+    couplesArr[parseInt(inp.dataset.idx)]=inp.value.trim()||`Pareja ${parseInt(inp.dataset.idx)+1}`;
+  });
+  const numQ=parseInt(document.getElementById('num-q').value);
+  // Selecciona pares al azar
+  const selectedPares=[...QS_PARES].sort(()=>Math.random()-.5).slice(0,Math.min(numQ,QS_PARES.length));
+  ACTIVE_QS=selectedPares;
+  COUPLES=[...couplesArr];
+  SCORES=COUPLES.map(()=>0);
+  ROOM=genCode(); MODE='host';
+  const btn=document.getElementById('btn-create');
+  btn.innerHTML='<span class="spinner"></span>Creando sala...'; btn.disabled=true;
+  try{
+    await set(ref(db,`rooms/${ROOM}`),{
+      couples:COUPLES, questions:ACTIVE_QS,
+      phase:'lobby', scores:SCORES,
+      answers:{}, matches:{}, joined:{}, done:{}, ts:Date.now()
+    });
+    document.getElementById('show-code').textContent=ROOM;
+    const url=location.href.replace(/[?#].*/,'');
+    document.getElementById('url-box').innerHTML=
+      `📱 Todos abren <strong>${url}</strong><br>Eligen "Soy jugador" y escriben <strong>${ROOM}</strong>`;
+    document.getElementById('hdr-sub').textContent='Sala: '+ROOM;
+    showScreen('s-host-room');
+  }catch(e){
+    toast('Error: '+e.message);
+    btn.textContent='Crear sala'; btn.disabled=false;
+  }
+};
+
+// ── HOST LOBBY ──
+window.renderLobby = async ()=>{
+  const snap=await get(ref(db,`rooms/${ROOM}`));
+  if(!snap.exists())return;
+  const s=snap.val(); COUPLES=s.couples||[];
+  mkGrid('lobby-grid','lobby-pill',COUPLES,s.joined||{});
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    const sn=await get(ref(db,`rooms/${ROOM}/joined`));
+    mkGrid('lobby-grid','lobby-pill',COUPLES,sn.val()||{});
+  },2500);
+};
+
+window.hostStart = async ()=>{
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  await update(ref(db,`rooms/${ROOM}`),{phase:'question'});
+  showScreen('s-host-waiting');
+  startWaitPoll();
+};
+
+function startWaitPoll(){
+  renderWaiting();
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(renderWaiting,2500);
+}
+async function renderWaiting(){
+  const snap=await get(ref(db,`rooms/${ROOM}`));
+  if(!snap.exists())return;
+  const s=snap.val(); COUPLES=s.couples||[];
+  mkGrid('wait-grid','wait-pill',COUPLES,s.done||{});
+}
+
+// ── HOST REVEAL ──
+window.hostReveal = async ()=>{
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+  const snap=await get(ref(db,`rooms/${ROOM}`));
+  if(!snap.exists())return;
+  const s=snap.val();
+  COUPLES=s.couples||[]; ACTIVE_QS=s.questions||[];
+  SCORES=s.scores||COUPLES.map(()=>0);
+  MATCHES=s.matches||{}; REV_Q=0;
+  await update(ref(db,`rooms/${ROOM}`),{phase:'reveal'});
+  renderRevealQ();
+};
+
+async function renderRevealQ(){
+  showScreen('s-host-reveal');
+  mkProg('r-prog',REV_Q,ACTIVE_QS.length);
+  const qPar=ACTIVE_QS[REV_Q];
+  document.getElementById('r-qnum').textContent=`Pregunta ${REV_Q+1} de ${ACTIVE_QS.length}`;
+  // En host mostramos la versión "sobre ella" (que respondió él y ella)
+  document.getElementById('r-about-badge').innerHTML=aboutBadge(qPar);
+  document.getElementById('r-qtext').textContent=qPar.q;
+
+  const snap=await get(ref(db,`rooms/${ROOM}/answers`));
+  const answers=snap.exists()?snap.val():{};
+  const cards=document.getElementById('reveal-cards'); cards.innerHTML='';
+  COUPLES.forEach((name,ci)=>{
+    // El (role=el) respondió sobre ella, Ella (role=ella) respondió sobre él
+    const elAns=answers[`${REV_Q}_${ci}_el`]||null;    // él sobre ella
+    const ellaAns=answers[`${REV_Q}_${ci}_ella`]||null; // ella sobre él
+    const mk=`${REV_Q}_${ci}`, cur=MATCHES[mk];
+    const card=document.createElement('div'); card.className='rc';
+    card.innerHTML=`
+      <div class="rc-head" onclick="toggleRC(${ci})">
+        <span class="rc-name">${name}</span>
+        <span class="rc-chev" id="rchev${ci}">▾</span>
+      </div>
+      <div class="rc-body" id="rcbody${ci}">
+        <div class="ans-row">
+          <span class="tag tag-el">Él</span>
+          ${elAns?`<span class="ans-txt">${elAns}</span>`:`<span class="ans-missing">No respondió</span>`}
+        </div>
+        <div class="ans-row">
+          <span class="tag tag-ella">Ella</span>
+          ${ellaAns?`<span class="ans-txt">${ellaAns}</span>`:`<span class="ans-missing">No respondió</span>`}
+        </div>
+        <div class="match-row">
+          <button class="mbtn${cur===true?' yes':''}" onclick="markMatch(${ci},true,event)">✓ Coincidieron</button>
+          <button class="mbtn${cur===false?' no':''}" onclick="markMatch(${ci},false,event)">✗ No coincidieron</button>
+        </div>
+      </div>`;
+    cards.appendChild(card);
+  });
+  const isLast=REV_Q+1>=ACTIVE_QS.length;
+  document.getElementById('btn-rev-next').textContent=isLast?'Ver resultados 🏆':'Siguiente pregunta →';
+}
+
+window.toggleRC=ci=>{
+  const b=document.getElementById('rcbody'+ci),c=document.getElementById('rchev'+ci);
+  const open=b.classList.contains('open');
+  b.classList.toggle('open',!open);c.classList.toggle('open',!open);
+};
+window.markMatch=async(ci,val,e)=>{
+  e.stopPropagation();
+  const mk=`${REV_Q}_${ci}`,prev=MATCHES[mk];
+  if(val===true&&prev!==true){MATCHES[mk]=true;SCORES[ci]=(SCORES[ci]||0)+1;}
+  else if(val===false&&prev!==false){
+    if(prev===true)SCORES[ci]=Math.max(0,(SCORES[ci]||0)-1);
+    MATCHES[mk]=false;
+  }
+  await update(ref(db,`rooms/${ROOM}`),{matches:MATCHES,scores:SCORES});
+  renderRevealQ();
+  setTimeout(()=>{
+    const b=document.getElementById('rcbody'+ci),c=document.getElementById('rchev'+ci);
+    if(b){b.classList.add('open');c.classList.add('open');}
+  },20);
+};
+window.revealNext=()=>{
+  REV_Q++;
+  if(REV_Q>=ACTIVE_QS.length){showFinal();return;}
+  renderRevealQ();
+};
+
+// ── FINAL ──
+function showFinal(){
+  showScreen('s-final');
+  const list=document.getElementById('final-list'); list.innerHTML='';
+  const sorted=COUPLES.map((n,i)=>({n,s:SCORES[i]||0})).sort((a,b)=>b.s-a.s);
+  const medals=['🥇','🥈','🥉',''];
+  sorted.forEach((c,rank)=>{
+    const pct=ACTIVE_QS.length>0?Math.round(c.s/ACTIVE_QS.length*100):0;
+    const msg=pct>=80?'Se conocen muy bien':pct>=60?'Bastante bien':pct>=40?'Ahí van':'¡Tienen tarea! 😄';
+    const row=document.createElement('div'); row.className='sc-row';
+    row.innerHTML=`<div class="sc-rank">${medals[Math.min(rank,3)]}</div>
+      <div class="sc-info">
+        <div class="sc-name">${c.n}</div>
+        <div style="font-size:12px;color:var(--ink3)">${msg}</div>
+        <div class="sc-bar-bg"><div class="sc-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div class="sc-num">${c.s}<span style="font-size:13px;color:var(--ink3)">/${ACTIVE_QS.length}</span></div>`;
+    list.appendChild(row);
+  });
+  // Easter egg — siempre al final
+  setTimeout(()=>{
+    const easter=document.createElement('div');
+    easter.style.cssText='margin-top:24px;border-radius:14px;overflow:hidden;';
+    easter.innerHTML=`
+      <div style="background:linear-gradient(135deg,#FF6B9D,#9B8FFF);padding:18px 20px;text-align:center;">
+        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:6px;">Premio especial</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:700;margin-bottom:4px;">Y el mayor de los pecadores es...</div>
+        <div style="font-size:42px;font-weight:900;color:#fff;letter-spacing:.05em;margin:10px 0;">OSCAR 😇</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.8);">...pero lo amamos igual 🙌</div>
+      </div>`;
+    document.getElementById('final-list').after(easter);
+  }, 800);
+}
+
+// ── PLAYER JOIN ──
+window.playerJoin=async()=>{
+  const code=document.getElementById('code-inp').value.trim().toUpperCase();
+  if(code.length!==4){toast('El código tiene 4 letras');return;}
+  const btn=document.getElementById('btn-join');
+  btn.innerHTML='<span class="spinner"></span>Buscando...'; btn.disabled=true;
+  try{
+    const snap=await get(ref(db,`rooms/${code}`));
+    if(!snap.exists()){
+      toast('Sala no encontrada — verifica el código');
+      btn.textContent='Entrar a la sala'; btn.disabled=false; return;
+    }
+    const s=snap.val();
+    ROOM=code; MODE='player';
+    COUPLES=s.couples||[]; ACTIVE_QS=s.questions||[];
+    document.getElementById('hdr-sub').textContent='Sala: '+ROOM;
+    const sel=document.getElementById('p-couple');
+    sel.innerHTML='<option value="">Selecciona tu pareja...</option>';
+    COUPLES.forEach((name,i)=>{sel.innerHTML+=`<option value="${i}">${name}</option>`;});
+    showScreen('s-player-join');
+  }catch(e){
+    toast('Error de conexión'); btn.textContent='Entrar a la sala'; btn.disabled=false;
+  }
+};
+
+window.selRole=r=>{
+  selectedRole=r;
+  document.getElementById('r-el').className='role-btn'+(r==='el'?' sel-el':'');
+  document.getElementById('r-ella').className='role-btn'+(r==='ella'?' sel-ella':'');
+};
+
+window.playerRegister=async()=>{
+  const ci=document.getElementById('p-couple').value;
+  if(ci===''){toast('Selecciona tu pareja');return;}
+  if(!selectedRole){toast('Elige tu rol');return;}
+  MY_COUPLE=parseInt(ci); MY_ROLE=selectedRole;
+  await update(ref(db,`rooms/${ROOM}/joined`),{[`${MY_COUPLE}_${MY_ROLE}`]:true});
+  const snap=await get(ref(db,`rooms/${ROOM}/phase`));
+  const phase=snap.val();
+  if(phase==='question'){CUR_Q=0;showPlayerQ();}
+  else{showScreen('s-player-wait');}
+  watchPhase();
+};
+
+function watchPhase(){
+  if(phaseUnsub)phaseUnsub();
+  phaseUnsub=onValue(ref(db,`rooms/${ROOM}/phase`),snap=>{
+    const phase=snap.val();
+    if(phase==='question'&&document.getElementById('s-player-wait').classList.contains('active')){
+      CUR_Q=0; showPlayerQ();
+    }
+  });
+}
+
+function showPlayerQ(){
+  if(CUR_Q>=ACTIVE_QS.length){
+    update(ref(db,`rooms/${ROOM}/done`),{[`${MY_COUPLE}_${MY_ROLE}`]:true});
+    showScreen('s-player-done'); return;
+  }
+  showScreen('s-player-answer');
+  const qPar=ACTIVE_QS[CUR_Q];
+  const myQ=getQuestion(qPar, MY_ROLE);
+  document.getElementById('p-qnum').textContent=`Pregunta ${CUR_Q+1} de ${ACTIVE_QS.length}`;
+  document.getElementById('p-about-badge').innerHTML=aboutBadge(qPar);
+  document.getElementById('p-qtext').textContent=myQ;
+
+  // Hint personalizado
+  document.getElementById('p-qhint').textContent='Tu pareja está respondiendo lo mismo — ¿coincidirán?';
+  document.getElementById('p-ans').value='';
+  mkProg('p-prog',CUR_Q,ACTIVE_QS.length);
+  document.getElementById('btn-next-p').textContent=
+    CUR_Q===ACTIVE_QS.length-1?'Enviar respuestas ✓':'Siguiente →';
+}
+
+window.playerNext=async()=>{
+  const ans=document.getElementById('p-ans').value.trim();
+  if(!ans){toast('Escribe tu respuesta');return;}
+  await update(ref(db,`rooms/${ROOM}/answers`),{[`${CUR_Q}_${MY_COUPLE}_${MY_ROLE}`]:ans});
+  CUR_Q++; showPlayerQ();
+};
+</script>
+</body>
+</html>
